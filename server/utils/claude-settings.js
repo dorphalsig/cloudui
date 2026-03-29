@@ -47,10 +47,12 @@ function getClaudeSettingsEnv() {
  *
  * @param {Object} [options]
  * @param {Object} [options.guiOverrides] - GUI-managed values
+ * @param {boolean} [options.skipCredentialsFallback] - Skip reading credentials file
  * @returns {Object}
  */
 function resolveClaudeRuntimeEnv(options = {}) {
   const guiOverrides = (options && options.guiOverrides && typeof options.guiOverrides === 'object') ? options.guiOverrides : {};
+  const skipCredentialsFallback = !!(options && options.skipCredentialsFallback);
   const settingsEnv = getClaudeSettingsEnv();
   const env = { ...guiOverrides };
 
@@ -72,7 +74,7 @@ function resolveClaudeRuntimeEnv(options = {}) {
   }
 
   // Credentials fallback for ANTHROPIC_AUTH_TOKEN
-  if (env.ANTHROPIC_AUTH_TOKEN === undefined) {
+  if (!skipCredentialsFallback && env.ANTHROPIC_AUTH_TOKEN === undefined) {
     try {
       if (fs.existsSync(CREDENTIALS_PATH)) {
         const credsContent = fs.readFileSync(CREDENTIALS_PATH, 'utf8');

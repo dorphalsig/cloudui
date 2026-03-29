@@ -101,7 +101,7 @@ async function checkClaudeCredentials() {
   // Priority 1: Check for ANTHROPIC_API_KEY environment variable
   // The SDK checks this first and uses it if present, even if OAuth tokens exist.
   // When set, API calls are charged via pay-as-you-go rates instead of subscription.
-  const runtimeEnv = resolveClaudeRuntimeEnv();
+  const runtimeEnv = resolveClaudeRuntimeEnv({ skipCredentialsFallback: true });
 
   if (runtimeEnv.ANTHROPIC_API_KEY && runtimeEnv.ANTHROPIC_API_KEY.trim()) {
     return {
