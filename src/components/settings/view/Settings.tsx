@@ -67,6 +67,8 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents' }: Set
     loginProvider,
     selectedProject,
     handleLoginComplete,
+    claudeSettings,
+    handleClaudeSettingsChange,
   } = useSettingsController({
     isOpen,
     initialTab,
@@ -185,6 +187,8 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents' }: Set
                   onDiscoverMcpTools={handleMcpToolsDiscovery}
                   onOpenCodexMcpForm={openCodexMcpForm}
                   onDeleteCodexMcpServer={handleCodexMcpDelete}
+                  claudeSettings={claudeSettings}
+                  onClaudeSettingsChange={handleClaudeSettingsChange}
                   deleteError={deleteError}
                 />
               )}

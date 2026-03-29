@@ -4,6 +4,10 @@ export type Provider = SessionProvider;
 
 export type PermissionMode = 'default' | 'acceptEdits' | 'bypassPermissions' | 'plan';
 
+export interface AvailableModels {
+  claude: { id: string; name: string }[];
+}
+
 export interface ChatImage {
   data: string;
   name: string;
