@@ -494,6 +494,7 @@ async function queryClaudeSDK(command, options = {}, ws) {
     // agents is Record<string, AgentDefinition> per the SDK spec.
     // model values from env override the defaults (opus/sonnet/haiku).
     sdkOptions.agents = {
+      ...sdkOptions.agents,
       opus: {
         description: 'High-capability subagent for complex reasoning tasks',
         prompt: 'You are a highly capable AI assistant. Complete the task with thorough reasoning.',
