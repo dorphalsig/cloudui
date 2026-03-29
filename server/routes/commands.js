@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import os from 'os';
 import { CLAUDE_MODELS, CURSOR_MODELS, CODEX_MODELS } from '../../shared/modelConstants.js';
 import { parseFrontmatter } from '../utils/frontmatter.js';
+import { getClaudeModels } from './claude.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -183,9 +184,12 @@ Custom commands can be created in:
   },
 
   '/model': async (args, context) => {
+    // Fetch Claude models dynamically
+    const { models: claudeModels } = await getClaudeModels();
+
     // Read available models from centralized constants
     const availableModels = {
-      claude: CLAUDE_MODELS.OPTIONS.map(o => o.value),
+      claude: claudeModels.map(m => m.id),
       cursor: CURSOR_MODELS.OPTIONS.map(o => o.value),
       codex: CODEX_MODELS.OPTIONS.map(o => o.value)
     };
