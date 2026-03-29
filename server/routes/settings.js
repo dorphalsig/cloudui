@@ -2,6 +2,7 @@ import express from 'express';
 import { apiKeysDb, credentialsDb, notificationPreferencesDb, pushSubscriptionsDb } from '../database/db.js';
 import { getPublicKey } from '../services/vapid-keys.js';
 import { createNotificationEvent, notifyUserIfEnabled } from '../services/notification-orchestrator.js';
+import { getClaudeSettingsEnv, writeClaudeSettingsEnv } from '../utils/claude-settings.js';
 
 const router = express.Router();
 
@@ -270,6 +271,67 @@ router.post('/push/unsubscribe', async (req, res) => {
   } catch (error) {
     console.error('Error removing push subscription:', error);
     res.status(500).json({ error: 'Failed to remove push subscription' });
+  }
+});
+
+// ===============================
+// Claude Settings
+// ===============================
+
+router.get('/claude', async (req, res) => {
+  try {
+    const env = getClaudeSettingsEnv();
+    res.json({
+      baseUrl: env.ANTHROPIC_BASE_URL || null,
+      apiKey: env.ANTHROPIC_API_KEY || null,
+      authToken: env.ANTHROPIC_AUTH_TOKEN || null,
+      opusModel: env.ANTHROPIC_DEFAULT_OPUS_MODEL || null,
+      sonnetModel: env.ANTHROPIC_DEFAULT_SONNET_MODEL || null,
+      haikuModel: env.ANTHROPIC_DEFAULT_HAIKU_MODEL || null
+    });
+  } catch (error) {
+    console.error('Error fetching Claude settings:', error);
+    res.status(500).json({ error: 'Failed to fetch Claude settings' });
+  }
+});
+
+router.put('/claude', async (req, res) => {
+  try {
+    const { baseUrl, apiKey, authToken } = req.body;
+    
+    // Check if baseUrl is being set or is already set
+    const currentEnv = getClaudeSettingsEnv();
+    
+    // Determine the final state after the update
+    const finalBaseUrl = (baseUrl !== undefined) ? baseUrl : currentEnv.ANTHROPIC_BASE_URL;
+    const finalApiKey = (apiKey !== undefined) ? apiKey : currentEnv.ANTHROPIC_API_KEY;
+    const finalAuthToken = (authToken !== undefined) ? authToken : currentEnv.ANTHROPIC_AUTH_TOKEN;
+
+    if (finalBaseUrl && !finalApiKey && !finalAuthToken) {
+      return res.status(400).json({ error: 'At least one of API Key or Auth Token is required when a Base URL is provided.' });
+    }
+
+    const updates = {};
+    const mapping = {
+      baseUrl: 'ANTHROPIC_BASE_URL',
+      apiKey: 'ANTHROPIC_API_KEY',
+      authToken: 'ANTHROPIC_AUTH_TOKEN',
+      opusModel: 'ANTHROPIC_DEFAULT_OPUS_MODEL',
+      sonnetModel: 'ANTHROPIC_DEFAULT_SONNET_MODEL',
+      haikuModel: 'ANTHROPIC_DEFAULT_HAIKU_MODEL'
+    };
+
+    for (const [key, envKey] of Object.entries(mapping)) {
+      if (req.body[key] !== undefined) {
+        updates[envKey] = req.body[key];
+      }
+    }
+
+    writeClaudeSettingsEnv(updates);
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('Error updating Claude settings:', error);
+    res.status(500).json({ error: 'Failed to update Claude settings' });
   }
 });
 
