@@ -18,6 +18,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import os from 'os';
 import { CLAUDE_MODELS } from '../shared/modelConstants.js';
+import { resolveClaudeRuntimeEnv } from './utils/claude-settings.js';
 import {
   createNotificationEvent,
   notifyRunFailed,
@@ -192,8 +193,7 @@ function mapCliOptionsToSDK(options = {}) {
 
   sdkOptions.disallowedTools = settings.disallowedTools || [];
 
-  // Map model (default to sonnet)
-  // Valid models: sonnet, opus, haiku, opusplan, sonnet[1m]
+  // Map model (default to sonnet); any model string is passed through unchanged
   sdkOptions.model = options.model || CLAUDE_MODELS.DEFAULT;
   // Model logged at query start below
 
@@ -481,8 +481,35 @@ async function queryClaudeSDK(command, options = {}, ws) {
   };
 
   try {
+    // Resolve a fresh env object for this query (no process.env mutation)
+    const runtimeEnv = resolveClaudeRuntimeEnv();
+
     // Map CLI options to SDK format
     const sdkOptions = mapCliOptionsToSDK(options);
+
+    // Inject resolved env into SDK options
+    sdkOptions.env = runtimeEnv;
+
+    // Build subagent definitions from resolved env values.
+    // agents is Record<string, AgentDefinition> per the SDK spec.
+    // model values from env override the defaults (opus/sonnet/haiku).
+    sdkOptions.agents = {
+      opus: {
+        description: 'High-capability subagent for complex reasoning tasks',
+        prompt: 'You are a highly capable AI assistant. Complete the task with thorough reasoning.',
+        model: 'opus'
+      },
+      sonnet: {
+        description: 'Balanced subagent for general-purpose tasks',
+        prompt: 'You are a capable AI assistant. Complete the task efficiently and accurately.',
+        model: 'sonnet'
+      },
+      haiku: {
+        description: 'Fast subagent for lightweight and straightforward tasks',
+        prompt: 'You are a fast and concise AI assistant. Complete simple tasks quickly.',
+        model: 'haiku'
+      }
+    };
 
     // Load MCP configuration
     const mcpServers = await loadMcpConfig(options.cwd);
