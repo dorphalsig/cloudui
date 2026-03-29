@@ -494,22 +494,22 @@ async function queryClaudeSDK(command, options = {}, ws) {
     // agents is Record<string, AgentDefinition> per the SDK spec.
     // model values from env override the defaults (opus/sonnet/haiku).
     sdkOptions.agents = {
-      ...sdkOptions.agents,
       opus: {
         description: 'High-capability subagent for complex reasoning tasks',
         prompt: 'You are a highly capable AI assistant. Complete the task with thorough reasoning.',
-        model: 'opus'
+        model: runtimeEnv.ANTHROPIC_DEFAULT_OPUS_MODEL || 'opus'
       },
       sonnet: {
         description: 'Balanced subagent for general-purpose tasks',
         prompt: 'You are a capable AI assistant. Complete the task efficiently and accurately.',
-        model: 'sonnet'
+        model: runtimeEnv.ANTHROPIC_DEFAULT_SONNET_MODEL || 'sonnet'
       },
       haiku: {
         description: 'Fast subagent for lightweight and straightforward tasks',
         prompt: 'You are a fast and concise AI assistant. Complete simple tasks quickly.',
-        model: 'haiku'
-      }
+        model: runtimeEnv.ANTHROPIC_DEFAULT_HAIKU_MODEL || 'haiku'
+      },
+      ...sdkOptions.agents // Spread LAST to allow overrides
     };
 
     // Load MCP configuration
