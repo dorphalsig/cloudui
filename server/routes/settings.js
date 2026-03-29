@@ -281,10 +281,11 @@ router.post('/push/unsubscribe', async (req, res) => {
 router.get('/claude', async (req, res) => {
   try {
     const env = getClaudeSettingsEnv();
+    const mask = (key) => (key && key.length > 10) ? key.substring(0, 10) + '...' : key;
     res.json({
       baseUrl: env.ANTHROPIC_BASE_URL || null,
-      apiKey: env.ANTHROPIC_API_KEY || null,
-      authToken: env.ANTHROPIC_AUTH_TOKEN || null,
+      apiKey: mask(env.ANTHROPIC_API_KEY) || null,
+      authToken: mask(env.ANTHROPIC_AUTH_TOKEN) || null,
       opusModel: env.ANTHROPIC_DEFAULT_OPUS_MODEL || null,
       sonnetModel: env.ANTHROPIC_DEFAULT_SONNET_MODEL || null,
       haikuModel: env.ANTHROPIC_DEFAULT_HAIKU_MODEL || null
@@ -297,11 +298,18 @@ router.get('/claude', async (req, res) => {
 
 router.put('/claude', async (req, res) => {
   try {
+    // Sanitize input
+    for (const key in req.body) {
+      if (typeof req.body[key] === 'string') {
+        req.body[key] = req.body[key].trim();
+      }
+    }
+
     const { baseUrl, apiKey, authToken } = req.body;
-    
+
     // Check if baseUrl is being set or is already set
     const currentEnv = getClaudeSettingsEnv();
-    
+
     // Determine the final state after the update
     const finalBaseUrl = (baseUrl !== undefined) ? baseUrl : currentEnv.ANTHROPIC_BASE_URL;
     const finalApiKey = (apiKey !== undefined) ? apiKey : currentEnv.ANTHROPIC_API_KEY;
@@ -327,8 +335,13 @@ router.put('/claude', async (req, res) => {
       }
     }
 
-    writeClaudeSettingsEnv(updates);
-    res.json({ ok: true });
+    try {
+      writeClaudeSettingsEnv(updates);
+      res.json({ success: true });
+    } catch (writeError) {
+      console.error('Error writing settings:', writeError);
+      return res.status(500).json({ error: 'Failed to write settings' });
+    }
   } catch (error) {
     console.error('Error updating Claude settings:', error);
     res.status(500).json({ error: 'Failed to update Claude settings' });

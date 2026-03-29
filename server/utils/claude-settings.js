@@ -154,8 +154,8 @@ function writeClaudeSettingsEnv(updates) {
       }
     }
   } catch (error) {
-    // Gracefully handle errors as requested: "don't throw"
     console.error('Error writing Claude settings:', error);
+    throw error;
   }
 }
 
