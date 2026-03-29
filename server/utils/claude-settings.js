@@ -1,6 +1,6 @@
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const CLAUDE_DIR = path.join(os.homedir(), '.claude');
 const SETTINGS_PATH = path.join(CLAUDE_DIR, 'settings.json');
@@ -157,7 +157,7 @@ function writeClaudeSettingsEnv(updates) {
   }
 }
 
-module.exports = {
+export {
   getClaudeSettings,
   getClaudeSettingsEnv,
   resolveClaudeRuntimeEnv,
