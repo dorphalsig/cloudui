@@ -1,5 +1,4 @@
-"import express from 'express';
-import fetch from 'node-fetch';
+import express from 'express';
 import { resolveClaudeRuntimeEnv } from '../utils/claude-settings.js';
 
 const router = express.Router();
@@ -20,6 +19,10 @@ export async function getClaudeModels() {
   try {
     const env = resolveClaudeRuntimeEnv();
     const baseURL = env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
+    new URL(baseURL); // Validate URL format
+    if (!baseURL.startsWith('https:')) {
+      throw new Error('ANTHROPIC_BASE_URL must use https: protocol');
+    }
     const url = `${baseURL}/v1/models`;
 
     const headers = {
@@ -35,10 +38,15 @@ export async function getClaudeModels() {
       headers['Authorization'] = `Bearer ${env.ANTHROPIC_AUTH_TOKEN}`;
     }
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     const response = await fetch(url, {
       method: 'GET',
-      headers
+      headers,
+      signal: controller.signal
     });
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       throw new Error(`Anthropic API error: ${response.status} ${response.statusText}`);
@@ -72,4 +80,3 @@ router.get('/models', async (req, res) => {
 });
 
 export default router;
-"

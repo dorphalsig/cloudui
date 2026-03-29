@@ -3,7 +3,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import os from 'os';
-import { CLAUDE_MODELS, CURSOR_MODELS, CODEX_MODELS } from '../../shared/modelConstants.js';
+import { CLAUDE_MODELS, CURSOR_MODELS, CODEX_MODELS, GEMINI_MODELS } from '../../shared/modelConstants.js';
 import { parseFrontmatter } from '../utils/frontmatter.js';
 import { getClaudeModels } from './claude.js';
 
@@ -140,9 +140,7 @@ const builtInHandlers = {
 
 ## Built-in Commands
 
-${builtInCommands.map(cmd => `### ${cmd.name}
-${cmd.description}
-`).join('\n')}
+${builtInCommands.map(cmd => `### ${cmd.name}\n${cmd.description}\n`).join('\n')}
 
 ## Custom Commands
 
@@ -184,17 +182,25 @@ Custom commands can be created in:
   },
 
   '/model': async (args, context) => {
-    // Fetch Claude models dynamically
-    const { models: claudeModels } = await getClaudeModels();
+    const currentProvider = context?.provider || 'claude';
+
+    // Fetch Claude models dynamically ONLY if the current provider is Claude
+    let claudeModels;
+    if (currentProvider === 'claude') {
+      const result = await getClaudeModels();
+      claudeModels = result.models.map(m => m.id);
+    } else {
+      claudeModels = CLAUDE_MODELS.OPTIONS.map(o => o.value);
+    }
 
     // Read available models from centralized constants
     const availableModels = {
-      claude: claudeModels.map(m => m.id),
+      claude: claudeModels,
       cursor: CURSOR_MODELS.OPTIONS.map(o => o.value),
-      codex: CODEX_MODELS.OPTIONS.map(o => o.value)
+      codex: CODEX_MODELS.OPTIONS.map(o => o.value),
+      gemini: GEMINI_MODELS.OPTIONS.map(o => o.value)
     };
 
-    const currentProvider = context?.provider || 'claude';
     const currentModel = context?.model || CLAUDE_MODELS.DEFAULT;
 
     return {
