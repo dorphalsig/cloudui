@@ -56,7 +56,7 @@ function resolveClaudeRuntimeEnv(options = {}) {
 
   // Helper to set if not present
   const setIfMissing = (key, value) => {
-    if (value !== undefined && value !== null && env[key] === undefined) {
+    if (value !== undefined && value !== null && value !== '' && env[key] === undefined) {
       env[key] = value;
     }
   };
@@ -82,7 +82,11 @@ function resolveClaudeRuntimeEnv(options = {}) {
           // Check for oauthToken or claudeAiOauth.accessToken
           let token = creds.oauthToken;
           if (!token && creds.claudeAiOauth && typeof creds.claudeAiOauth === 'object') {
-            token = creds.claudeAiOauth.accessToken;
+            const oauth = creds.claudeAiOauth;
+            const isExpired = oauth.expiresAt && Date.now() >= oauth.expiresAt;
+            if (!isExpired) {
+              token = oauth.accessToken;
+            }
           }
 
           if (token) {
@@ -136,7 +140,17 @@ function writeClaudeSettingsEnv(updates) {
 
     const tmpPath = `${SETTINGS_PATH}.${Math.random().toString(36).slice(2)}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(settings, null, 2), 'utf8');
-    fs.renameSync(tmpPath, SETTINGS_PATH);
+    try {
+      fs.renameSync(tmpPath, SETTINGS_PATH);
+    } finally {
+      try {
+        if (fs.existsSync(tmpPath)) {
+          fs.unlinkSync(tmpPath);
+        }
+      } catch (e) {
+        // ignore cleanup errors
+      }
+    }
   } catch (error) {
     // Gracefully handle errors as requested: "don't throw"
     console.error('Error writing Claude settings:', error);
