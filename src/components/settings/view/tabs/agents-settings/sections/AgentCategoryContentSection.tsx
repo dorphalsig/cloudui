@@ -1,5 +1,6 @@
 import type { AgentCategoryContentSectionProps } from '../types';
 import AccountContent from './content/AccountContent';
+import ClaudeAdvancedSettings from './content/ClaudeAdvancedSettings';
 import McpServersContent from './content/McpServersContent';
 import PermissionsContent from './content/PermissionsContent';
 
@@ -26,6 +27,8 @@ export default function AgentCategoryContentSection({
   onDiscoverMcpTools,
   onOpenCodexMcpForm,
   onDeleteCodexMcpServer,
+  claudeSettings,
+  onClaudeSettingsChange,
 }: AgentCategoryContentSectionProps) {
   // Cursor MCP add/edit/delete was previously a placeholder and is intentionally preserved.
   const noopCursorMcpAction = () => {};
@@ -33,11 +36,22 @@ export default function AgentCategoryContentSection({
   return (
     <div className="flex-1 overflow-y-auto p-3 md:p-4">
       {selectedCategory === 'account' && (
-        <AccountContent
-          agent={selectedAgent}
-          authStatus={agentContextById[selectedAgent].authStatus}
-          onLogin={agentContextById[selectedAgent].onLogin}
-        />
+        <div className="space-y-6">
+          <AccountContent
+            agent={selectedAgent}
+            authStatus={agentContextById[selectedAgent].authStatus}
+            onLogin={agentContextById[selectedAgent].onLogin}
+          />
+          {selectedAgent === 'claude' && (
+            <div className="border-t border-border pt-6">
+              <h4 className="mb-4 text-sm font-medium text-foreground">Advanced Connection Settings</h4>
+              <ClaudeAdvancedSettings
+                settings={claudeSettings}
+                onSettingsChange={onClaudeSettingsChange}
+              />
+            </div>
+          )}
+        </div>
       )}
 
       {selectedCategory === 'permissions' && selectedAgent === 'claude' && (

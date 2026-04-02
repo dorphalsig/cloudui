@@ -35,6 +35,8 @@ export default function AgentsSettingsTab({
   onDiscoverMcpTools,
   onOpenCodexMcpForm,
   onDeleteCodexMcpServer,
+  claudeSettings,
+  onClaudeSettingsChange,
 }: AgentsSettingsTabProps) {
   const [selectedAgent, setSelectedAgent] = useState<AgentProvider>('claude');
   const [selectedCategory, setSelectedCategory] = useState<AgentCategory>('account');
@@ -106,6 +108,8 @@ export default function AgentsSettingsTab({
           onDiscoverMcpTools={onDiscoverMcpTools}
           onOpenCodexMcpForm={onOpenCodexMcpForm}
           onDeleteCodexMcpServer={onDeleteCodexMcpServer}
+          claudeSettings={claudeSettings}
+          onClaudeSettingsChange={onClaudeSettingsChange}
         />
       </div>
     </div>

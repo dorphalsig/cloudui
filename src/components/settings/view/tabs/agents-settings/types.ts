@@ -11,6 +11,15 @@ import type {
   McpTestResult,
 } from '../../../types/types';
 
+export type ClaudeSettings = {
+  baseUrl: string;
+  authToken: string;
+  apiKey: string;
+  opusModel: string;
+  sonnetModel: string;
+  haikuModel: string;
+};
+
 export type AgentContext = {
   authStatus: AuthStatus;
   onLogin: () => void;
@@ -48,6 +57,8 @@ export type AgentsSettingsTabProps = {
   onDiscoverMcpTools: (serverId: string, scope?: string) => void;
   onOpenCodexMcpForm: (server?: McpServer) => void;
   onDeleteCodexMcpServer: (serverId: string) => void;
+  claudeSettings: ClaudeSettings;
+  onClaudeSettingsChange: (settings: ClaudeSettings) => void;
 };
 
 export type AgentCategoryTabsSectionProps = {
@@ -86,4 +97,6 @@ export type AgentCategoryContentSectionProps = {
   onDiscoverMcpTools: (serverId: string, scope?: string) => void;
   onOpenCodexMcpForm: (server?: McpServer) => void;
   onDeleteCodexMcpServer: (serverId: string) => void;
+  claudeSettings: ClaudeSettings;
+  onClaudeSettingsChange: (settings: ClaudeSettings) => void;
 };

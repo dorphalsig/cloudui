@@ -12,6 +12,7 @@ import type {
   AuthStatus,
   ClaudeMcpFormState,
   ClaudePermissionsState,
+  ClaudeSettings,
   CodeEditorSettingsState,
   CodexMcpFormState,
   CodexPermissionMode,
@@ -228,6 +229,15 @@ export function useSettingsController({ isOpen, initialTab, projects, onClose }:
   const [codexPermissionMode, setCodexPermissionMode] = useState<CodexPermissionMode>('default');
   const [geminiPermissionMode, setGeminiPermissionMode] = useState<GeminiPermissionMode>('default');
 
+  const [claudeSettings, setClaudeSettings] = useState<ClaudeSettings>(() => ({
+    baseUrl: '',
+    authToken: '',
+    apiKey: '',
+    opusModel: '',
+    sonnetModel: '',
+    haikuModel: '',
+  }));
+
   const [mcpServers, setMcpServers] = useState<McpServer[]>([]);
   const [cursorMcpServers, setCursorMcpServers] = useState<McpServer[]>([]);
   const [codexMcpServers, setCodexMcpServers] = useState<McpServer[]>([]);
@@ -341,6 +351,38 @@ export function useSettingsController({ isOpen, initialTab, projects, onClose }:
       setCodexMcpServers(mapCliServersToMcpServers(cliData.servers));
     } catch (error) {
       console.error('Error fetching Codex MCP servers:', error);
+    }
+  }, []);
+
+  const fetchClaudeSettings = useCallback(async () => {
+    try {
+      const response = await authenticatedFetch('/api/settings/claude');
+      if (response.ok) {
+        const data = await toResponseJson<{ success: boolean; settings: ClaudeSettings }>(response);
+        if (data.success && data.settings) {
+          setClaudeSettings(data.settings);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching Claude settings:', error);
+    }
+  }, []);
+
+  const handleClaudeSettingsChange = useCallback(async (newSettings: ClaudeSettings) => {
+    setClaudeSettings(newSettings);
+    try {
+      const response = await authenticatedFetch('/api/settings/claude', {
+        method: 'PUT',
+        body: JSON.stringify(newSettings),
+      });
+      if (response.ok) {
+        setSaveStatus('success');
+      } else {
+        setSaveStatus('error');
+      }
+    } catch (error) {
+      console.error('Error updating Claude settings:', error);
+      setSaveStatus('error');
     }
   }, []);
 
@@ -711,6 +753,7 @@ export function useSettingsController({ isOpen, initialTab, projects, onClose }:
         fetchMcpServers(),
         fetchCursorMcpServers(),
         fetchCodexMcpServers(),
+        fetchClaudeSettings(),
       ]);
     } catch (error) {
       console.error('Error loading settings:', error);
@@ -947,5 +990,7 @@ export function useSettingsController({ isOpen, initialTab, projects, onClose }:
     loginProvider,
     selectedProject,
     handleLoginComplete,
+    claudeSettings,
+    handleClaudeSettingsChange,
   };
 }
