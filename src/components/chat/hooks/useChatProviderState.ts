@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { authenticatedFetch } from '../../../utils/api';
 import { CLAUDE_MODELS, CODEX_MODELS, CURSOR_MODELS, GEMINI_MODELS } from '../../../../shared/modelConstants';
-import type { PendingPermissionRequest, PermissionMode } from '../types/types';
+import type { AvailableModels, PendingPermissionRequest, PermissionMode } from '../types/types';
 import type { ProjectSession, SessionProvider } from '../../../types/app';
 
 interface UseChatProviderStateArgs {
@@ -25,6 +25,12 @@ export function useChatProviderState({ selectedSession }: UseChatProviderStateAr
   });
   const [geminiModel, setGeminiModel] = useState<string>(() => {
     return localStorage.getItem('gemini-model') || GEMINI_MODELS.DEFAULT;
+  });
+
+  const [availableModels, setAvailableModels] = useState<{
+    claude: { id: string; name: string }[];
+  }>({
+    claude: CLAUDE_MODELS.FALLBACK_LIST || [],
   });
 
   const lastProviderRef = useRef(provider);
@@ -62,25 +68,49 @@ export function useChatProviderState({ selectedSession }: UseChatProviderStateAr
   }, [selectedSession?.id]);
 
   useEffect(() => {
-    if (provider !== 'cursor') {
-      return;
+    switch (provider) {
+      case 'cursor':
+        authenticatedFetch('/api/cursor/config')
+          .then((response) => response.json())
+          .then((data) => {
+            if (!data.success || !data.config?.model?.modelId) {
+              return;
+            }
+
+            const modelId = data.config.model.modelId as string;
+            if (!localStorage.getItem('cursor-model')) {
+              setCursorModel(modelId);
+            }
+          })
+          .catch((error) => {
+            console.error('Error loading Cursor config:', error);
+          });
+        break;
+      case 'claude':
+        authenticatedFetch('/api/claude/models')
+          .then((response) => response.json())
+          .then((data) => {
+            if (data && Array.isArray(data.models)) {
+              setAvailableModels((prev) => ({
+                ...prev,
+                claude: data.models,
+              }));
+            } else {
+              setAvailableModels((prev) => ({
+                ...prev,
+                claude: CLAUDE_MODELS.FALLBACK_LIST || [],
+              }));
+            }
+          })
+          .catch((error) => {
+            console.error('Error fetching Claude models:', error);
+            setAvailableModels((prev) => ({
+              ...prev,
+              claude: CLAUDE_MODELS.FALLBACK_LIST || [],
+            }));
+          });
+        break;
     }
-
-    authenticatedFetch('/api/cursor/config')
-      .then((response) => response.json())
-      .then((data) => {
-        if (!data.success || !data.config?.model?.modelId) {
-          return;
-        }
-
-        const modelId = data.config.model.modelId as string;
-        if (!localStorage.getItem('cursor-model')) {
-          setCursorModel(modelId);
-        }
-      })
-      .catch((error) => {
-        console.error('Error loading Cursor config:', error);
-      });
   }, [provider]);
 
   const cyclePermissionMode = useCallback(() => {
@@ -115,5 +145,6 @@ export function useChatProviderState({ selectedSession }: UseChatProviderStateAr
     pendingPermissionRequests,
     setPendingPermissionRequests,
     cyclePermissionMode,
+    availableModels,
   };
 }

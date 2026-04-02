@@ -184,14 +184,9 @@ Custom commands can be created in:
   '/model': async (args, context) => {
     const currentProvider = context?.provider || 'claude';
 
-    // Fetch Claude models dynamically ONLY if the current provider is Claude
-    let claudeModels;
-    if (currentProvider === 'claude') {
-      const result = await getClaudeModels();
-      claudeModels = result.models.map(m => m.id);
-    } else {
-      claudeModels = CLAUDE_MODELS.OPTIONS.map(o => o.value);
-    }
+    // Fetch Claude models dynamically
+    const result = await getClaudeModels();
+    const claudeModels = result.models.map(m => m.id);
 
     // Read available models from centralized constants
     const availableModels = {
