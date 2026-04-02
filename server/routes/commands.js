@@ -188,15 +188,35 @@ Custom commands can be created in:
     const result = await getClaudeModels();
     const claudeModels = result.models.map(m => m.id);
 
+    const normalizeModelList = (models) =>
+      Array.from(new Set(models.filter(Boolean))).sort((a, b) => a.localeCompare(b));
+
     // Read available models from centralized constants
     const availableModels = {
-      claude: claudeModels,
-      cursor: CURSOR_MODELS.OPTIONS.map(o => o.value),
-      codex: CODEX_MODELS.OPTIONS.map(o => o.value),
-      gemini: GEMINI_MODELS.OPTIONS.map(o => o.value)
+      claude: normalizeModelList(claudeModels),
+      cursor: normalizeModelList(CURSOR_MODELS.OPTIONS.map(o => o.value)),
+      codex: normalizeModelList(CODEX_MODELS.OPTIONS.map(o => o.value)),
+      gemini: normalizeModelList(GEMINI_MODELS.OPTIONS.map(o => o.value))
     };
 
-    const currentModel = context?.model || CLAUDE_MODELS.DEFAULT;
+    const defaultModelByProvider = {
+      claude: CLAUDE_MODELS.DEFAULT,
+      cursor: CURSOR_MODELS.DEFAULT,
+      codex: CODEX_MODELS.DEFAULT,
+      gemini: GEMINI_MODELS.DEFAULT,
+    };
+
+    const currentModel = context?.model || defaultModelByProvider[currentProvider] || CLAUDE_MODELS.DEFAULT;
+    const requestedModel = args[0] || null;
+    const providerModels = availableModels[currentProvider] || [];
+    const switched = Boolean(requestedModel && providerModels.includes(requestedModel));
+    const resolvedModel = switched ? requestedModel : currentModel;
+
+    const message = !requestedModel
+      ? `Current model: ${resolvedModel}`
+      : switched
+        ? `Switched to model: ${requestedModel}`
+        : `Model not available: ${requestedModel}. Current model remains: ${resolvedModel}`;
 
     return {
       type: 'builtin',
@@ -204,12 +224,12 @@ Custom commands can be created in:
       data: {
         current: {
           provider: currentProvider,
-          model: currentModel
+          model: resolvedModel
         },
         available: availableModels,
-        message: args.length > 0
-          ? `Switching to model: ${args[0]}`
-          : `Current model: ${currentModel}`
+        requestedModel,
+        switched,
+        message
       }
     };
   },
