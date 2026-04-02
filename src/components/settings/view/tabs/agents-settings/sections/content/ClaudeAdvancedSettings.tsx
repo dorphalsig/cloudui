@@ -1,4 +1,4 @@
-import { Button, TextField } from '@mui/material';
+import { TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { ClaudeSettings } from '../../types';
 
@@ -22,6 +22,16 @@ export default function ClaudeAdvancedSettings({
     });
   };
 
+  const sharedTextFieldSx = {
+    '& .MuiInputLabel-root': {
+      color: (theme: { palette: { mode: 'light' | 'dark' } }) =>
+        theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)',
+    },
+    '& .MuiOutlinedInput-input': {
+      color: (theme: { palette: { text: { primary: string } } }) => theme.palette.text.primary,
+    },
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -32,6 +42,7 @@ export default function ClaudeAdvancedSettings({
           fullWidth
           variant="outlined"
           size="small"
+          sx={sharedTextFieldSx}
         />
         <TextField
           label={t('agents.claude.authToken')}
@@ -41,6 +52,7 @@ export default function ClaudeAdvancedSettings({
           fullWidth
           variant="outlined"
           size="small"
+          sx={sharedTextFieldSx}
         />
         <TextField
           label={t('agents.claude.apiKey')}
@@ -50,6 +62,7 @@ export default function ClaudeAdvancedSettings({
           fullWidth
           variant="outlined"
           size="small"
+          sx={sharedTextFieldSx}
         />
       </div>
 
@@ -65,6 +78,7 @@ export default function ClaudeAdvancedSettings({
             fullWidth
             variant="outlined"
             size="small"
+            sx={sharedTextFieldSx}
           />
           <TextField
             label={t('agents.claude.sonnetModel')}
@@ -73,6 +87,7 @@ export default function ClaudeAdvancedSettings({
             fullWidth
             variant="outlined"
             size="small"
+            sx={sharedTextFieldSx}
           />
           <TextField
             label={t('agents.claude.haikuModel')}
@@ -81,6 +96,7 @@ export default function ClaudeAdvancedSettings({
             fullWidth
             variant="outlined"
             size="small"
+            sx={sharedTextFieldSx}
           />
         </div>
       </div>

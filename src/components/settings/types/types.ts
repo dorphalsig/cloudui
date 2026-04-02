@@ -146,3 +146,12 @@ export type SettingsProps = {
 };
 
 export type SetState<T> = Dispatch<SetStateAction<T>>;
+
+export interface ClaudeSettings {
+  baseUrl?: string;
+  apiKey?: string;
+  authToken?: string;
+  opusModel?: string;
+  sonnetModel?: string;
+  haikuModel?: string;
+}

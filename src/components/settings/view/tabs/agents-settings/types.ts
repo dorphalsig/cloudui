@@ -12,12 +12,12 @@ import type {
 } from '../../../types/types';
 
 export type ClaudeSettings = {
-  baseUrl: string;
-  authToken: string;
-  apiKey: string;
-  opusModel: string;
-  sonnetModel: string;
-  haikuModel: string;
+  baseUrl?: string;
+  authToken?: string;
+  apiKey?: string;
+  opusModel?: string;
+  sonnetModel?: string;
+  haikuModel?: string;
 };
 
 export type AgentContext = {
