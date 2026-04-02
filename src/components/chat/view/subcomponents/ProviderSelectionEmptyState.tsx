@@ -30,6 +30,7 @@ type ProviderSelectionEmptyStateProps = {
   isTaskMasterInstalled: boolean | null;
   onShowAllTasks?: (() => void) | null;
   setInput: React.Dispatch<React.SetStateAction<string>>;
+  availableModels: AvailableModels;
 };
 
 type ProviderDef = {
@@ -114,6 +115,7 @@ export default function ProviderSelectionEmptyState({
   isTaskMasterInstalled,
   onShowAllTasks,
   setInput,
+  availableModels,
 }: ProviderSelectionEmptyStateProps) {
   const { t } = useTranslation("chat");
   const nextTaskPrompt = t("tasks.nextTaskPrompt", {
@@ -158,10 +160,10 @@ export default function ProviderSelectionEmptyState({
         <div className="w-full max-w-md">
           {/* Heading */}
           <div className="mb-8 text-center">
-            <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+            <h2 className="text-foreground text-lg font-semibold tracking-tight sm:text-xl">
               {t("providerSelection.title")}
             </h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-[13px]">
               {t("providerSelection.description")}
             </p>
           </div>
@@ -190,10 +192,10 @@ export default function ProviderSelectionEmptyState({
                     className={`h-9 w-9 transition-transform duration-150 ${active ? "scale-110" : ""}`}
                   />
                   <div className="text-center">
-                    <p className="text-[13px] font-semibold leading-none text-foreground">
+                    <p className="text-foreground text-[13px] font-semibold leading-none">
                       {p.name}
                     </p>
-                    <p className="mt-1 text-[10px] leading-tight text-muted-foreground">
+                    <p className="text-muted-foreground mt-1 text-[10px] leading-tight">
                       {t(p.infoKey)}
                     </p>
                   </div>
@@ -215,7 +217,7 @@ export default function ProviderSelectionEmptyState({
             className={`transition-all duration-200 ${provider ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0"}`}
           >
             <div className="mb-5 flex items-center justify-center gap-2">
-              <span className="text-sm text-muted-foreground">
+              <span className="text-muted-foreground text-sm">
                 {t("providerSelection.selectModel")}
               </span>
               <div className="relative">
@@ -223,21 +225,29 @@ export default function ProviderSelectionEmptyState({
                   value={currentModel}
                   onChange={(e) => handleModelChange(e.target.value)}
                   tabIndex={-1}
-                  className="cursor-pointer appearance-none rounded-lg border border-border/60 bg-muted/50 py-1.5 pl-3 pr-7 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="border-border/60 bg-muted/50 text-foreground hover:bg-muted focus:ring-primary/20 cursor-pointer appearance-none rounded-lg border py-1.5 pl-3 pr-7 text-sm font-medium transition-colors focus:outline-none focus:ring-2"
                 >
-                  {modelConfig.OPTIONS.map(
-                    ({ value, label }: { value: string; label: string }) => (
-                      <option key={value + label} value={value}>
-                        {label}
-                      </option>
-                    ),
-                  )}
+                  {provider === 'claude'
+                    ? [...availableModels.claude]
+                        .sort((a, b) => a.name.localeCompare(b.name))
+                        .map((model: { id: string; name: string }) => (
+                          <option key={model.id} value={model.id}>
+                            {model.name}
+                          </option>
+                        ))
+                    : (modelConfig as any).OPTIONS?.map(
+                        ({ value, label }: { value: string; label: string }) => (
+                          <option key={value + label} value={value}>
+                            {label}
+                          </option>
+                        ),
+                      )}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
+                <ChevronDown className="text-muted-foreground pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2" />
               </div>
             </div>
 
-            <p className="text-center text-sm text-muted-foreground/70">
+            <p className="text-muted-foreground/70 text-center text-sm">
               {
                 {
                   claude: t("providerSelection.readyPrompt.claude", {
@@ -276,10 +286,10 @@ export default function ProviderSelectionEmptyState({
     return (
       <div className="flex h-full items-center justify-center">
         <div className="max-w-md px-6 text-center">
-          <p className="mb-1.5 text-lg font-semibold text-foreground">
+          <p className="text-foreground mb-1.5 text-lg font-semibold">
             {t("session.continue.title")}
           </p>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             {t("session.continue.description")}
           </p>
 

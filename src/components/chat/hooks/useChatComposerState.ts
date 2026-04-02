@@ -40,6 +40,10 @@ interface UseChatComposerStateArgs {
   claudeModel: string;
   codexModel: string;
   geminiModel: string;
+  setCursorModel: (model: string) => void;
+  setClaudeModel: (model: string) => void;
+  setCodexModel: (model: string) => void;
+  setGeminiModel: (model: string) => void;
   isLoading: boolean;
   canAbortSession: boolean;
   tokenBudget: Record<string, unknown> | null;
@@ -112,6 +116,10 @@ export function useChatComposerState({
   claudeModel,
   codexModel,
   geminiModel,
+  setCursorModel,
+  setClaudeModel,
+  setCodexModel,
+  setGeminiModel,
   isLoading,
   canAbortSession,
   tokenBudget,
@@ -168,13 +176,54 @@ export function useChatComposerState({
           });
           break;
 
-        case 'model':
+        case 'model': {
+          if (data?.switched && data?.current?.model) {
+            switch (data?.current?.provider) {
+              case 'cursor':
+                setCursorModel(data.current.model);
+                safeLocalStorage.setItem('cursor-model', data.current.model);
+                break;
+              case 'codex':
+                setCodexModel(data.current.model);
+                safeLocalStorage.setItem('codex-model', data.current.model);
+                break;
+              case 'gemini':
+                setGeminiModel(data.current.model);
+                safeLocalStorage.setItem('gemini-model', data.current.model);
+                break;
+              case 'claude':
+              default:
+                setClaudeModel(data.current.model);
+                safeLocalStorage.setItem('claude-model', data.current.model);
+                break;
+            }
+          }
+
+          const formatModelList = (models?: string[]) =>
+            Array.isArray(models) && models.length > 0
+              ? models.map((model: string) => `  - ${model}`).join('\n')
+              : '  - (none)';
+
+          const modelMessage = [
+            data?.message ? `**Model Command**: ${data.message}` : null,
+            `**Current Model**: ${data?.current?.model ?? 'unknown'}`,
+            '',
+            '**Available Models**:',
+            `- Claude:\n${formatModelList(data?.available?.claude)}`,
+            `- Cursor:\n${formatModelList(data?.available?.cursor)}`,
+            `- Codex:\n${formatModelList(data?.available?.codex)}`,
+            `- Gemini:\n${formatModelList(data?.available?.gemini)}`,
+          ]
+            .filter(Boolean)
+            .join('\n');
+
           addMessage({
             type: 'assistant',
-            content: `**Current Model**: ${data.current.model}\n\n**Available Models**:\n\nClaude: ${data.available.claude.join(', ')}\n\nCursor: ${data.available.cursor.join(', ')}`,
+            content: modelMessage,
             timestamp: Date.now(),
           });
           break;
+        }
 
         case 'cost': {
           const costMessage = `**Token Usage**: ${data.tokenUsage.used.toLocaleString()} / ${data.tokenUsage.total.toLocaleString()} (${data.tokenUsage.percentage}%)\n\n**Estimated Cost**:\n- Input: $${data.cost.input}\n- Output: $${data.cost.output}\n- **Total**: $${data.cost.total}\n\n**Model**: ${data.model}`;
@@ -232,7 +281,17 @@ export function useChatComposerState({
           console.warn('Unknown built-in command action:', action);
       }
     },
-    [onFileOpen, onShowSettings, addMessage, clearMessages, rewindMessages],
+    [
+      onFileOpen,
+      onShowSettings,
+      addMessage,
+      clearMessages,
+      rewindMessages,
+      setClaudeModel,
+      setCodexModel,
+      setCursorModel,
+      setGeminiModel,
+    ],
   );
 
   const handleCustomCommand = useCallback(async (result: CommandExecutionResult) => {
